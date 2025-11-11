@@ -66,6 +66,51 @@
                             {{ form.count.errors }}
                         </div>
                     </div>
+                    <!-- ================= Increment Section ================= -->
+                    <div class="col-sm-12 col-md-6 incrementContainer">
+                        <div class="oh-input-group oh-label__info justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <label for="id_increment_enabled" class="oh-label">{% trans "Increment" %}</label>
+                                <span class="oh-info me-3"
+                                    title="{% trans 'Enable or disable automatic leave increment for this leave type.' %}"></span>
+                            </div>
+                            <div class="oh-switch p-3">
+                                {{ form.increment_enabled }}
+                                {{ form.increment_enabled.errors }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-12 col-md-12 incrementOptions">
+                        <div class="oh-input-group oh-label__info">
+                            <label for="id_monthly_increment" class="oh-label">{{ form.monthly_increment.label }}</label>
+                            <span class="oh-info me-3"
+                                title="{% trans 'Number of leave days to be added on each increment.' %}"></span>
+                            {{ form.monthly_increment }}
+                            {{ form.monthly_increment.errors }}
+                        </div>
+                        <div class="oh-input-group oh-label__info">
+                            <label for="id_increment_period" class="oh-label">{{ form.increment_period.label }}</label>
+                            <span class="oh-info me-3"
+                                title="{% trans 'Choose whether increment happens Monthly or Yearly.' %}"></span>
+                            {{ form.increment_period }}
+                            {{ form.increment_period.errors }}
+                        </div>
+                        <div class="oh-input-group oh-label__info incrementDayGroup">
+                            <label for="id_increment_day" class="oh-label">{{ form.increment_day.label }}</label>
+                            <span class="oh-info me-3"
+                                title="{% trans 'Select the day of the month for monthly increment (1–31).' %}"></span>
+                            {{ form.increment_day }}
+                            {{ form.increment_day.errors }}
+                        </div>
+                        <div class="oh-input-group oh-label__info incrementMonthGroup">
+                            <label for="id_increment_month" class="oh-label">{{ form.increment_month.label }}</label>
+                            <span class="oh-info me-3"
+                                title="{% trans 'Select the month for yearly increment (January–December).' %}"></span>
+                            {{ form.increment_month }}
+                            {{ form.increment_month.errors }}
+                        </div>
+                    </div>
                     <div class="col-sm-12 col-md-12 col-lg-4">
                         <div class="oh-input-group">
                             {% comment %} <label for="" class="oh-label">{% trans "Period In" %}</label> {% endcomment %}
@@ -284,6 +329,12 @@
         var limitLeave = $("#id_limit_leave");
         var carryforward_expire_date_label = $("label[for='id_carryforward_expire_date']").closest(".oh-input-group");
         var carryforward_expire_date = $("#id_carryforward_expire_date");
+        // ================= Increment Logic =================
+        const incrementEnabled = $("#id_increment_enabled");
+        const incrementOptions = $(".incrementOptions");
+        const incrementPeriod = $("#id_increment_period");
+        const dayGroup = $(".incrementDayGroup");
+        const monthGroup = $(".incrementMonthGroup");
 
         var hiddenLabelsFields = $("[data-hidden]");
         for (let index = 0; index < hiddenLabelsFields.length; index++) {
@@ -313,6 +364,36 @@
         limitLeave.change(function () {
             (this.checked) ? (totalDaysContainer.show(), resetContainer.show()) : (totalDaysContainer.hide(), resetContainer.hide(), $("#id_count").val(0))
         })
+
+        // Initialize state based on existing values
+        function toggleIncrementPeriod() {
+            if (incrementPeriod.val() === "Monthly") {
+                dayGroup.show();
+                monthGroup.hide();
+            } else if (incrementPeriod.val() === "Yearly") {
+                monthGroup.show();
+                dayGroup.hide();
+            } else {
+                monthGroup.hide();
+                dayGroup.hide();
+            }
+        }
+
+        function toggleIncrementSection() {
+            if (incrementEnabled.is(":checked")) {
+                incrementOptions.show();
+                toggleIncrementPeriod();
+            } else {
+                incrementOptions.hide();
+            }
+        }
+
+        incrementEnabled.change(toggleIncrementSection);
+        incrementPeriod.change(toggleIncrementPeriod);
+
+        // Initialize on load
+        toggleIncrementSection();
+
 
         // Check value of reset change field and trigger action
         reset.change(function () {

@@ -1,0 +1,67 @@
+<div class="oh-modal__dialog">
+    <div class="oh-modal__dialog-head">
+        <h4>{% trans "Assistant" %}</h4>
+        <button class="oh-modal__close">&times;</button>
+    </div>
+    <div class="oh-modal__dialog-body p-3" id="chatbotBody">
+        <p id="chatStatus">{{ status }}</p>
+        <form id="chatForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="chatPrompt">Assistant Input</label>
+                <textarea id="chatPrompt" name="prompt" class="form-control" rows="8" placeholder="Type your request here..." style="width:100%;"></textarea>
+            </div>
+            <div class="mt-2">
+                <button id="startAutomation" type="submit" class="btn btn-primary">Start</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    $(function(){
+        function refreshStatus(){
+            $.get("{% url 'chatbot-automation-status' %}", function(data){
+                $("#chatStatus").text(JSON.stringify(data.detail));
+            }).fail(function(){
+                $("#chatStatus").text('status request failed');
+            });
+        }
+
+        function getCsrf(){
+            function readCookie(name) {
+                var nameEQ = name + "=";
+                var ca = document.cookie.split(';');
+                for(var i=0;i < ca.length;i++) {
+                    var c = ca[i];
+                    while (c.charAt(0)==' ') c = c.substring(1,c.length);
+                    if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+                }
+                return null;
+            }
+            return readCookie('csrftoken');
+        }
+
+        $("#chatForm").on("submit", function(e){
+            e.preventDefault();
+            var prompt = $("#chatPrompt").val();
+            var csrftoken = getCsrf();
+            $.ajax({
+                url: "{% url 'chatbot-start-automation' %}",
+                method: 'POST',
+                data: { prompt: prompt },
+                headers: { 'X-CSRFToken': csrftoken },
+                success: function(data){
+                    $("#chatStatus").text(JSON.stringify(data.detail));
+                    setTimeout(refreshStatus, 1000);
+                },
+                error: function(){
+                    $("#chatStatus").text('start request failed');
+                }
+            });
+        });
+
+        // initial
+        refreshStatus();
+    });
+</script>

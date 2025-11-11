@@ -149,7 +149,8 @@
                                 <a href="{% url 'candidate-view' %}?scheduled_from={{first_day_of_week}}&scheduled_till={{last_day_of_week}}"
                                     style="text-decoration: none">
                                     <div class="oh-card-dashboard__header">
-                                        <span class="oh-card-dashboard__title">{% trans "New Joining This Week" %}</span>
+                                        <span class="oh-card-dashboard__title">
+                                            {% trans "New Joining This Week" %}</span>
                                     </div>
                                     <div class="oh-card-dashboard__body">
                                         <div class="oh-card-dashboard__counts">
@@ -163,17 +164,72 @@
                         </div>
                     {% endif %}
                     <div class="col-12 col-sm-12 col-md-6 col-lg-4">
-                        <a href="{% url 'employee-view' %}" style="text-decoration: none">
-                            <div class="oh-card-dashboard oh-card-dashboard--neutral tile">
-                                <div class="oh-card-dashboard__header">
-                                    <span class="oh-card-dashboard__title">{% trans "Total Strength" %}</span>
-                                </div>
-                                <div class="oh-card-dashboard__body">
-                                    <div class="oh-card-dashboard__counts">
-                                        <span class="oh-card-dashboard__count" hx-get="{% url 'total-employees-count' %}"
-                                            hx-trigger="load">
-                                            <div style="height: 67px;"></div>
-                                        </span>
+    <a href="{% url 'employee-view' %}" style="text-decoration: none">
+        <div class="oh-card-dashboard oh-card-dashboard--neutral tile"
+             style="min-height: 160px; max-height: 160px; display: flex; flex-direction: column; justify-content: space-between;">
+            
+            <div class="oh-card-dashboard__header">
+                <span class="oh-card-dashboard__title">
+                    {% trans "Total Strength" %}
+                </span>
+            </div>
+            
+            <div class="oh-card-dashboard__body" style="overflow-y: auto; padding-top: 3px;">
+                <div id="employee-counts">
+                    <h4 id="total-count"
+                        class="oh-card-dashboard__value"
+                        style="margin: 0; font-size: 0.8rem; font-weight: 500;">Loading...</h4>
+                    <ul id="category-counts"
+                        style="list-style: none; padding: 0; margin: 3px 0 0 0; font-size: 0.75rem; line-height: 1.25;"></ul>
+                </div>
+            </div>
+        </div>
+    </a>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    fetch("{% url 'total-employees-count' %}")
+        .then(response => {
+            if (!response.ok) throw new Error("Network response was not ok");
+            return response.json();
+        })
+        .then(data => {
+            const totalDiv = document.getElementById("total-count");
+            const catList = document.getElementById("category-counts");
+
+            if (data && totalDiv && catList) {
+                totalDiv.textContent = `Total: ${data.total ?? 0}`;
+                catList.innerHTML = "";
+
+                const validCategories = Object.entries(data.categories || {}).filter(
+                    ([category, count]) =>
+                        category &&
+                        category.toLowerCase() !== "null" &&
+                        category.toLowerCase() !== "undefined" &&
+                        count !== null &&
+                        count !== undefined
+                );
+
+                if (validCategories.length > 0) {
+                    validCategories.forEach(([category, count]) => {
+                        const li = document.createElement("li");
+                        li.style.padding = "1px 0";
+                        li.innerHTML = `<span>${category}</span>: ${count}`;
+                        catList.appendChild(li);
+                    });
+                } else {
+                    catList.innerHTML = `<li style="color:#888;">No category data available</li>`;
+                }
+            }
+        })
+        .catch(error => {
+            document.getElementById("total-count").innerHTML = "Error loading data";
+            console.error("Error fetching total strength data:", error);
+        });
+});
+</script>
+
                                     </div>
                                 </div>
                             </div>
@@ -507,11 +563,10 @@
         this.lightColor = 'hsl(hue,80%,light%)'.replace('hue', hue);
         this.alphaColor = 'hsla(hue,80%,50%,alp)'.replace('hue', hue);
 
-        {% comment %} this.color = 'hsl(8, 77%, 56%)'; // Base color
-        this.lightAlphaColor = 'hsla(8, 77%, 56%, 0.5)'; // Semi-transparent
-        this.lightColor = 'hsla(8, 77%, 56%, 0.8)'; // Slightly transparent
-        this.alphaColor = 'hsla(8, 77%, 56%, 0.6)'; // Semi-transparent {% endcomment %}
-
+                /* this.color = 'hsl(8, 77%, 56%)'; // Base color
+           this.lightAlphaColor = 'hsla(8, 77%, 56%, 0.5)'; // Semi-transparent
+           this.lightColor = 'hsla(8, 77%, 56%, 0.8)'; // Slightly transparent
+           this.alphaColor = 'hsla(8, 77%, 56%, 0.6)'; // Semi-transparent */
 
         this.reset();
     }

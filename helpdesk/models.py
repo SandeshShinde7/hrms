@@ -101,7 +101,7 @@ class Ticket(HorillaModel):
         on_delete=models.PROTECT,
         verbose_name="Ticket Type",
     )
-    description = models.TextField(max_length=255)
+    description = models.TextField()
     priority = models.CharField(choices=PRIORITY, max_length=100, default="low")
     created_date = models.DateField(auto_now_add=True)
     resolved_date = models.DateField(blank=True, null=True)

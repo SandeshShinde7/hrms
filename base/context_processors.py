@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.http import HttpResponse
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 
 from base.models import Company, TrackLateComeEarlyOut
 from base.urls import urlpatterns
@@ -170,12 +171,12 @@ def white_labelling_company(request):
             company = hq
 
         return {
-            "white_label_company_name": company.company if company else "Horilla",
+            "white_label_company_name": company.company if company else "Cazelabs",
             "white_label_company": company,
         }
     else:
         return {
-            "white_label_company_name": "Horilla",
+            "white_label_company_name": "Cazelabs",
             "white_label_company": None,
         }
 
@@ -299,3 +300,9 @@ def enable_profile_edit(request):
             ACCESSBILITY_FEATURE.append(("profile_edit", _("Profile Edit Access")))
 
     return {"profile_edit_enabled": enable}
+
+def feature_flags(request):
+    return {
+        'FEATURE_ONBOARDING_ENABLED': getattr(settings, 'FEATURE_ONBOARDING_ENABLED', True),
+    }
+

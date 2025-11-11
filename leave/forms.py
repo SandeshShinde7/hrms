@@ -129,13 +129,45 @@ class LeaveTypeForm(ConditionForm):
         exclude = ["is_active"]
         labels = {
             "name": _("Name"),
+            "monthly_increment": _("Increment (Days)"),
+            "increment_enabled": _("Enable Increment"),
+            "increment_period": _("Increment Period"),
+            "increment_day": _("Increment Date"),
+            "increment_month": _("Increment Month"),
+            "increment_yearly_day": _("Increment Day"),
+
         }
         widgets = {
-            "color": TextInput(attrs={"type": "color", "style": "height:40px;"}),
+            "color": forms.TextInput(attrs={"type": "color", "style": "height:40px;"}),
+            "monthly_increment": forms.NumberInput(attrs={"class": "oh-input w-100", "min": "0", "step": "0.5"}),
+            "increment_day": forms.Select(
+                choices=[("", "---------")] + [(i, i) for i in range(1, 32)],
+                attrs={"class": "oh-input w-100"},
+            ),
+             "increment_month": forms.Select(
+                choices=[
+                    ("", "---------"),
+                    ("January", "January"), ("February", "February"), ("March", "March"),
+                    ("April", "April"), ("May", "May"), ("June", "June"),
+                    ("July", "July"), ("August", "August"), ("September", "September"),
+                    ("October", "October"), ("November", "November"), ("December", "December"),
+                ],
+                attrs={"class": "oh-input w-100"},
+            ),
+            "increment_period": forms.Select(
+                choices=[("Monthly", "Monthly"), ("Yearly", "Yearly")],
+                attrs={"class": "oh-input w-100"},
+            ),
+            "increment_yearly_day": forms.Select(
+                choices=[("", "---------")] + [(i, i) for i in range(1, 32)],
+                attrs={"class": "oh-input w-100"},
+            ),
+
             "period_in": forms.HiddenInput(),
             "total_days": forms.HiddenInput(),
         }
-
+    increment_enabled = forms.BooleanField(required=False, label=_("Enable Increment"))
+    
     def clean(self):
         cleaned_data = super().clean()
         if "employee_id" in self.errors:

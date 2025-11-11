@@ -229,6 +229,56 @@ class LeaveType(HorillaModel):
         blank=True,
         verbose_name=_("Require Attachment"),
     )
+
+    monthly_increment = models.FloatField(
+        default=0,
+        verbose_name=_("Monthly Increment (Days)"),
+        help_text=_("Number of leave days automatically added each month to eligible employees."),
+    )
+    last_increment_month = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name=_("Last Increment Month"),
+        help_text=_("Tracks the month when the last leave increment was applied."),
+    )
+
+    increment_enabled = models.BooleanField(
+        default=False,
+        verbose_name=_("Enable Increment"),
+        help_text=_("Toggle to enable or disable automatic leave increments."),
+    )
+
+    increment_period = models.CharField(
+        max_length=10,
+        choices=[("Monthly", "Monthly"), ("Yearly", "Yearly")],
+        default="Monthly",
+        verbose_name=_("Increment Period"),
+    )
+
+    increment_day = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Increment Day"),
+        help_text=_("Day of the month when increment occurs (1–31, for Monthly period)."),
+    )
+
+    increment_month = models.CharField(
+        max_length=20,
+        null=True,
+        blank=True,
+        verbose_name=_("Increment Month"),
+        help_text=_("Month of the year when increment occurs (for Yearly period)."),
+    )
+    increment_yearly_day = models.CharField(
+        max_length=2,
+        choices=[(str(i), str(i)) for i in range(1, 32)],
+        null=True,
+        blank=True,
+        verbose_name=_("Increment Day (Yearly)"),
+        help_text=_("Day of the month on which yearly increment should occur."),
+    )
+
+
     exclude_company_leave = models.CharField(
         max_length=30,
         choices=CHOICES,

@@ -1780,6 +1780,9 @@ def employee_filter_view(request):
         and selected_company != "all"
     ):
         employees = employees.filter(employee_work_info__company_id=selected_company)
+    employee_type = request.GET.get("employee_type")
+    if employee_type and employee_type != "All":
+        employees = employees.filter(employee_work_info__employee_type=employee_type)
     page_number = request.GET.get("page")
     view = request.GET.get("view")
     data_dict = parse_qs(previous_data)
@@ -2818,6 +2821,17 @@ def dashboard(request):
     if employees.exists():
         active_ratio = f"{(len(active_employees) / len(employees)) * 100:.1f}"
         inactive_ratio = f"{(len(inactive_employees) / len(employees)) * 100:.1f}"
+    category_counts = (
+        EmployeeWorkInformation.objects
+        .values("employee_type_id__employee_type")
+        .annotate(count=models.Count("employee_type_id"))
+        .order_by()
+    )
+
+    category_dict = {
+        item["employee_type_id__employee_type"] or "Uncategorized": item["count"]
+        for item in category_counts
+    }
 
     return render(
         request,
@@ -2829,14 +2843,27 @@ def dashboard(request):
             "total_employees": len(employees),
             "active_ratio": active_ratio,
             "inactive_ratio": inactive_ratio,
+            "category_counts": category_dict,
         },
     )
 
 
 @login_required
 def total_employees_count(request):
-    employees = Employee.objects.all().count()
-    return HttpResponse(employees)
+    # Get category-wise employee counts
+    total_count = Employee.objects.count()
+    category_counts = (
+        EmployeeWorkInformation.objects.values("employee_type_id__employee_type")
+        .annotate(count=models.Count("employee_type_id"))
+        .order_by()
+    )
+
+    data = {
+        "total": total_count,
+        "categories": {item["employee_type_id__employee_type"]: item["count"] for item in category_counts},
+    }
+
+    return JsonResponse(data)
 
 
 @login_required

@@ -121,6 +121,17 @@
             <i class="material-icons mt-2">leaderboard</i>
         </a>
     </div>
+    <div id="fab10" class="fab round" data-tooltip="Assistant">
+        <a
+            class="text-light"
+            data-toggle="oh-modal-toggle"
+            data-target="#objectDetailsModal"
+            hx-get="{% url 'chatbot-start-automation' %}?render_modal=1"
+            hx-target="#objectDetailsModalTarget"
+        >
+            <i class="material-icons mt-2">chat</i>
+        </a>
+    </div>
     {% if "helpdesk"|app_installed %}
         <div id="fab8" class="fab round" data-tooltip="Create Ticket">
             <a
